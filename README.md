@@ -1,8 +1,8 @@
 # mac-app-disposition
 
-**把 macOS 应用的终止诊断、身份调整和签名修复，整理成一套可执行、可验证、可回滚的 Skill。**
+**为避免 macOS 应用被某些系统软件监控识别后强制 kill，提供应用身份调整、测试与签名修复能力。**
 
-macOS app diagnostics, reversible test-copy rebranding, and signing repair for Codex and compatible coding agents.
+A Codex skill for adapting macOS app identities to help avoid rule-based forced termination by system or management software.
 
 [English](README.en.md) · [Skill](skills/mac-app-disposition/SKILL.md) · [Tauri 适配](skills/mac-app-disposition/references/tauri.md) · [发布说明](CHANGELOG.md)
 
@@ -10,11 +10,25 @@ macOS app diagnostics, reversible test-copy rebranding, and signing repair for C
 [![Platform](https://img.shields.io/badge/platform-macOS-black.svg)](#支持范围)
 [![Status](https://img.shields.io/badge/status-experimental-orange.svg)](#验证状态)
 
-## 解决什么问题
+## 为什么做这个项目
 
-应用被结束后，只看到 `kill pid`；改了 `.app` 名称仍然命中；重新签名后又遇到 `CFBundleExecutable`、Helper 缺失或 `different Team IDs`。
+起因很具体：应用正在正常使用，却被某些系统软件反复强制结束。
 
-这个项目提供一条完整路径：
+这类软件会监控正在运行的应用，匹配相应规则，再拿到 PID 结束进程。日志可能只留下一行：
+
+```text
+kill pid:12345,name:Example.app
+```
+
+这个项目的目标，就是**通过调整应用身份，避免应用持续被这类规则识别后强制 kill，让正常使用不再被反复打断**。
+
+最初的尝试是修改外层 `.app` 名称，但这并不总是有效。应用运行时还有主可执行文件名、实际路径、Bundle ID、Helper 等身份信息；具体哪一项被用于匹配，需要根据证据判断。
+
+继续调整内部身份，又会遇到另一串问题：Helper 名称对不上、签名失效、动态库因 Team ID 校验而无法加载；Tauri 还有 sidecar、资源路径和编译内置配置要处理。
+
+于是，把这套从“避免被强制结束”出发、一路处理到“修改后的应用仍能运行”的流程，沉淀成了这个 Skill。它会保留原应用，在独立副本中完成身份调整、依赖保护、重新签名和验证，方便反复测试与回滚。
+
+## 它怎样处理
 
 1. **先确认事实**：检查应用身份、主/子进程路径、签名、权限和日志。
 2. **按框架适配**：区分 Electron、Tauri 和其他打包结构。
@@ -22,7 +36,7 @@ macOS app diagnostics, reversible test-copy rebranding, and signing repair for C
 4. **处理签名故障**：按组件关系签名，校验最终权限与动态库加载配置。
 5. **分层验证**：分别记录结构、签名、实际运行和管控观察结果。
 
-**它不保证应用“不可被 kill”，也不保证任何名称修改都能避开未知规则。** 日志里出现名称、路径或 PID，并不能证明规则使用了哪一个字段。
+实际能否避开识别，取决于对方的匹配机制。这个工具调整的是规则可能匹配的应用身份；应用自身无法拦截已经送达的 SIGKILL，也没有一种改名方式能保证适用于所有监控或管控软件。
 
 ## 支持范围
 
@@ -49,7 +63,7 @@ python3 scripts/install_skill.py
 
 随后向支持该技能目录的 Codex 环境提出：
 
-> 用 `$mac-app-disposition` 诊断 `/Applications/Example.app`，先检查，再完成适用的副本测试、签名修复与验证。
+> `/Applications/Example.app` 被某些系统软件反复 kill。用 `$mac-app-disposition` 检查它的运行身份，生成适用的身份调整副本，修复签名并验证是否仍被结束。
 
 其他兼容 Agent 可直接读取 [SKILL.md](skills/mac-app-disposition/SKILL.md)。
 

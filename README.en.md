@@ -1,10 +1,20 @@
 # mac-app-disposition
 
-**A Codex skill and Python toolkit for macOS app diagnostics, reversible test-copy rebranding, and signing repair.**
+**A Codex skill for adapting macOS app identities to help avoid rule-based forced termination by system or management software.**
 
 [中文](README.md) · [Skill](skills/mac-app-disposition/SKILL.md) · [MIT](LICENSE)
 
-## What it does
+## Why this exists
+
+Some system or management utilities monitor running applications, match their rules, and terminate the matching process by PID. An app can be repeatedly interrupted during normal use, with little more than a `kill pid:12345,name:Example.app` entry left in the log.
+
+This project grew out of trying to avoid those repeated forced terminations by changing the app identities a rule might recognize. Renaming the outer `.app` directory can be insufficient: executable names, paths, Bundle IDs and helper processes may still participate in matching.
+
+Changing those identities also introduces practical problems: broken helper discovery, invalid signatures, Team ID library-validation failures, and Tauri sidecar or resource-path issues. The skill packages that whole workflow into reversible test-copy adaptation, signing repair and separate runtime/control checks.
+
+Effectiveness depends on the actual matching mechanism. The tool does not make a process immune to SIGKILL or guarantee that every monitoring or application-control system will stop recognizing it.
+
+## How it works
 
 - Inspect executable paths, Bundle IDs, nested code, signatures, entitlements, and termination logs.
 - Select an Electron, Tauri, or generic main-bundle adapter.
@@ -12,7 +22,7 @@
 - Re-sign nested code in dependency order and check the effective entitlements.
 - Keep structural, signature, runtime, and application-control results separate.
 
-It cannot make a process immune to SIGKILL or guarantee that a rename avoids an unknown matching rule. Use it on applications and test environments you are authorized to modify.
+Use it on applications and test environments you are authorized to modify.
 
 ## Install
 
@@ -28,7 +38,7 @@ The installer uses `${CODEX_HOME:-~/.codex}/skills/mac-app-disposition`. It refu
 
 Then ask Codex:
 
-> Use `$mac-app-disposition` to inspect `/Applications/Example.app`, create an appropriate test copy, repair signing, and report each verification stage.
+> `/Applications/Example.app` is repeatedly killed by a system utility. Use `$mac-app-disposition` to inspect its runtime identity, create an appropriate identity-adjusted test copy, repair signing, and check whether it is still terminated.
 
 ## CLI examples
 
