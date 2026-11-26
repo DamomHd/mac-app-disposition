@@ -1,0 +1,29 @@
+name: Bug report / 故障报告
+description: Report a reproducible failure with sanitized evidence.
+title: '[Bug] '
+body:
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment / 环境
+      description: macOS, CPU architecture, Python, app framework and version.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps and command / 复现步骤与命令
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result / 预期与实际结果
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized evidence / 已脱敏的错误输出
+      description: Remove tokens, account data, private contact details and personal paths. Do not upload proprietary app binaries.
+      render: text

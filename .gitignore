@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+skills/mac-app-disposition/assets/tauri-smoke/target/
+skills/mac-app-disposition/assets/tauri-smoke/dist/
+skills/mac-app-disposition/assets/tauri-smoke/gen/

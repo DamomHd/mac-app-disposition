@@ -1,0 +1,4 @@
+interface:
+  display_name: "macOS 应用通用处置"
+  short_description: "诊断应用终止与改包失败，支持 Tauri/Electron 适配、签名修复和验证"
+  default_prompt: "使用 $mac-app-disposition 诊断并处理这个 macOS 应用，按 Tauri、Electron 或原生框架完成副本适配、签名修复和验证。"
